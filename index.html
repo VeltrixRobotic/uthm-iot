@@ -291,6 +291,11 @@ h1 span{color:var(--cyan)}
 .maintenance-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffc448;box-shadow:0 0 8px rgba(255,196,72,.45);margin-right:5px}
 .status-maintenance{color:#ffc448 !important}
 .status-badge.status-maintenance{background:#3a2a08e8 !important;border-color:#ffc448 !important}
+
+.status-sleep{color:#83cfff !important}
+.status-badge.status-sleep{background:#08283ae8 !important;border-color:#43b9ff !important}
+.sleep-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:middle;background:#43b9ff;box-shadow:0 0 12px #43b9ff}
+
 </style>
 </style>
 </head>
@@ -504,6 +509,7 @@ h1 span{color:var(--cyan)}
     if(kind==="online") return '<span class="online-dot"></span>';
     if(kind==="offline") return '<span class="offline-dot"></span>';
     if(kind==="maintenance") return '<span class="maintenance-dot"></span>';
+    if(kind==="sleep") return '<span class="sleep-dot"></span>';
     return '<span class="coming-dot"></span>';
   }
   function formatTime(v){
@@ -520,9 +526,14 @@ h1 span{color:var(--cyan)}
       kind="checking";
     }else if(normalized==="ONLINE"){
       kind="online";
+    }else if(normalized==="SLEEP" || normalized==="SLEEPING"){
+      kind="sleep";
     }else if(normalized==="MAINTENANCE"){
       kind="maintenance";
+    }else if(normalized==="OFFLINE"){
+      kind="offline";
     }else{
+      // Unknown/missing status is not treated as ONLINE.
       kind="offline";
     }
 
@@ -531,18 +542,22 @@ h1 span{color:var(--cyan)}
         ? "Connecting…"
         : kind==="online"
           ? "ONLINE"
-          : kind==="maintenance"
-            ? "Maintenance"
-            : "Offline";
+          : kind==="sleep"
+            ? "SLEEP"
+            : kind==="maintenance"
+              ? "MAINTENANCE"
+              : "OFFLINE";
 
     const statusClass=
       kind==="online"
         ? "status-online"
-        : kind==="maintenance"
-          ? "status-maintenance"
-          : kind==="offline"
-            ? "status-offline"
-            : "status-checking";
+        : kind==="sleep"
+          ? "status-sleep"
+          : kind==="maintenance"
+            ? "status-maintenance"
+            : kind==="offline"
+              ? "status-offline"
+              : "status-checking";
 
     if(sidebar){
       sidebar.className="node-status "+statusClass;
@@ -557,11 +572,13 @@ h1 span{color:var(--cyan)}
       badge.innerHTML=dot(kind)+
         (kind==="online"
           ? " ONLINE"
-          : kind==="maintenance"
-            ? " MAINTENANCE"
-            : kind==="offline"
-              ? " OFFLINE"
-              : " CONNECTING…");
+          : kind==="sleep"
+            ? " SLEEP"
+            : kind==="maintenance"
+              ? " MAINTENANCE"
+              : kind==="offline"
+                ? " OFFLINE"
+                : " CONNECTING…");
     }
     if(value){
       value.className="stat-value "+statusClass;
